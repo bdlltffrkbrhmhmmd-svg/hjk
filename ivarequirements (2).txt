@@ -1,0 +1,65 @@
+import flet as ft
+
+def main(page: ft.Page):
+    page.title = "نظام إدارة المستخدمين"
+    page.theme_mode = ft.ThemeMode.DARK
+    page.window_width = 400
+    page.window_height = 600
+    page.rtl = True # لدعم اللغة العربية
+
+    # بيانات تجريبية (يمكن استبدالها بقاعدة بيانات لاحقاً)
+    user_data = {"balance": 0.0, "username": "Admin"}
+
+    # --- دالات التحكم ---
+    def login_action(e):
+        if user_name_field.value == "admin" and password_field.value == "123":
+            page.clean()
+            page.add(dashboard_view)
+        else:
+            page.snack_bar = ft.SnackBar(ft.Text("خطأ في بيانات الدخول!"))
+            page.snack_bar.open = True
+            page.update()
+
+    def add_balance(e):
+        user_data["balance"] += 10.0
+        balance_text.value = f"رصيدك الحالي: ${user_data['balance']}"
+        page.update()
+
+    def delete_account(e):
+        # محاكاة حذف الحساب والعودة لصفحة الدخول
+        user_data["balance"] = 0.0
+        page.clean()
+        page.add(login_view)
+        page.snack_bar = ft.SnackBar(ft.Text("تم حذف الحساب بنجاح"))
+        page.snack_bar.open = True
+        page.update()
+
+    # --- واجهة تسجيل الدخول ---
+    user_name_field = ft.TextField(label="اسم المستخدم", prefix_icon=ft.icons.PERSON)
+    password_field = ft.TextField(label="كلمة المرور", password=True, can_reveal_password=True)
+    
+    login_view = ft.Column([
+        ft.Text("تسجيل الدخول", size=30, weight="bold"),
+        user_name_field,
+        password_field,
+        ft.ElevatedButton("دخول", on_click=login_action, width=200),
+    ], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=20)
+
+    # --- واجهة لوحة التحكم ---
+    balance_text = ft.Text(f"رصيدك الحالي: ${user_data['balance']}", size=20, color="green")
+    
+    dashboard_view = ft.Column([
+        ft.Text("لوحة تحكم المستخدم", size=25, weight="bold"),
+        ft.Divider(),
+        balance_text,
+        ft.ElevatedButton("زيادة الرصيد (+10)", icon=ft.icons.ADD, on_click=add_balance, color="blue"),
+        ft.Divider(),
+        ft.Text("إعدادات الحساب", size=18, color="red"),
+        ft.ElevatedButton("حذف الحساب نهائياً", icon=ft.icons.DELETE_FOREVER, on_click=delete_account, color="red"),
+    ], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=20)
+
+    # التشغيل المبدئي
+    page.add(login_view)
+
+# لتشغيل الكود كتطبيق ويب أو نافذة مكتبية
+ft.app(target=main)
